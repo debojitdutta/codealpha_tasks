@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <title>To-Do List</title>
+</head>
+
+<body>
+  <div class="container">
+    <div class="box">
+      <div class="heading">
+        <h1>To-Do List📝</h1>
+        <div class="overview">
+          <p id="completed"></p>/ <p id="totalTasks"></p>
+        </div>
+      </div>
+      <div class="progress"><div class="meter"></div></div>
+      <input type="text" placeholder="Add tasks here...<3" id="input8x">
+      <ul id="list"></ul>
+    </div>
+  </div>
+
+  <script>
+    let inputBx = document.querySelector('#input8x');
+    let list = document.querySelector('#list');
+    let completedEl = document.querySelector('#completed');
+    let totalEl = document.querySelector('#totalTasks');
+    let overviewBox = document.querySelector('.overview');
+    let overviewBoxText = document.querySelector('.overview p');
+
+
+    // Load tasks when page loads
+    window.onload = function () {
+      let savedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      savedTasks.forEach(task => {
+        addItem(task.text, task.done);
+      });
+      updateOverview();
+    }
+
+    // Add task on Enter key
+    inputBx.addEventListener("keyup", function (event) {
+      if (event.key == "Enter" && this.value.trim() !== "") {
+        addItem(this.value);
+        this.value = "";
+        saveTasks();
+      }
+    });
+
+    // Add task function
+    let addItem = (taskText, isDone = false) => {
+      let listItem = document.createElement("li");
+      listItem.innerHTML = `${taskText}<i></i>`;
+
+      if (isDone) {
+        listItem.classList.add('done');
+      }
+
+      // Toggle done
+      listItem.addEventListener("click", function (e) {
+        if (e.target.tagName !== "I") {  // prevent conflict with delete
+          this.classList.toggle('done');
+          saveTasks();
+        }
+      });
+
+      // Delete task
+      listItem.querySelector("i").addEventListener("click", function () {
+        listItem.remove();
+        saveTasks();
+      });
+
+      list.appendChild(listItem);
+    }
+
+    // Save tasks to localStorage
+    let saveTasks = () => {
+      let tasks = [];
+      list.querySelectorAll("li").forEach(li => {
+        tasks.push({
+          text: li.childNodes[0].textContent,
+          done: li.classList.contains("done")
+        });
+      });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+      updateOverview();
+    }
+
+    let updateOverview = () => {
+      let total = list.querySelectorAll("li").length;
+      let completed = list.querySelectorAll("li.done").length;
+
+      if (total === 0) {
+        overviewBox.classList.remove("show"); // hide with fade-out
+      } else {
+        completedEl.textContent = completed;
+        totalEl.textContent = total;
+        overviewBox.classList.add("show"); // show with fade-in
+      }
+    }
+  </script>
+</body>
+
+</html>
